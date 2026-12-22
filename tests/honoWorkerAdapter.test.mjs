@@ -145,3 +145,28 @@ test("uses semantic IDs for top and bottom response filtering", async () => {
 		["home", "dynamic", "ogv", "mall", "mine"],
 	);
 });
+
+test("adapts Tab responses automatically for iPad clients", async () => {
+	HonoWorkerAdapter.buildArgument({
+		url: "https://app.bilibili.com/x/resource/show/tab/v2?mobi_app=ipad",
+		headers: {
+			"biliverse-args": "Home.Switch=true&Bottom=home,channel,dynamic,mine&LogLevel=OFF",
+		},
+	});
+	const response = {
+		status: 200,
+		headers: { "content-type": "application/json" },
+		body: JSON.stringify({ code: 0, message: "OK", data: {} }),
+	};
+	const result = await Response({ url: "https://app.bilibili.com/x/resource/show/tab/v2?mobi_app=ipad", headers: {} }, response);
+	const body = JSON.parse(result.body);
+
+	assert.equal("top" in body.data, false);
+	assert.equal("top_more" in body.data, false);
+	assert.equal(body.data.top_left.url, "bilibili://root?bottom_tab_id=我的Bottom");
+	assert.deepEqual(
+		body.data.bottom.map(item => item.id),
+		[4180, 4181, 4182, 4183],
+	);
+	assert.equal(body.data.bottom.at(-1).uri, "bilibili://ipad_user_center/");
+});

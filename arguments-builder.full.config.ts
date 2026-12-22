@@ -119,6 +119,7 @@ export const bottom: ArgumentItem = {
 	description: "请选择启用的底部导航栏按钮，最多6个。",
 	options: [
 		{ key: "home", label: "首页" },
+		{ key: "channel", label: "分区（iPad）" },
 		{ key: "dynamic", label: "动态" },
 		{ key: "publish", label: "发布" },
 		{ key: "ogv", label: "节目（港澳台）" },

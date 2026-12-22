@@ -64,7 +64,7 @@ export async function Request($request) {
 									data: {},
 									message: "0",
 								};
-								Tab.replace(body.data, Settings, Configs);
+								Tab.replace(body.data, Settings, Configs, Tab.isPad(url, $request.headers));
 								$response = {
 									headers: { "Content-Type": "application/json; charset=utf-8" },
 									body: JSON.stringify(body),
