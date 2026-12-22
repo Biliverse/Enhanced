@@ -29,6 +29,94 @@ test("Tab writes every configured selection into empty response data", () => {
 	);
 });
 
+test("Tab detects iPad clients and formats tab, bottom and top_left for iPad", () => {
+	assert.equal(Tab.isPad(new URL("https://app.bilibili.com/x/resource/show/tab/v2?mobi_app=ipad")), true);
+	assert.equal(Tab.isPad(new URL("https://app.bilibili.com/x/resource/show/tab/v2?device=pad")), true);
+	assert.equal(Tab.isPad(new URL("https://app.bilibili.com/x/resource/show/tab/v2"), { "User-Agent": "bili-hd2/10000" }), true);
+	assert.equal(Tab.isPad(new URL("https://app.bilibili.com/x/resource/show/tab/v2"), {}, { bottom: [{ uri: "bilibili://ipad_user_center/" }] }), true);
+	assert.equal(Tab.isPad(new URL("https://app.bilibili.com/x/resource/show/tab/v2"), {}, { top_left: { url: "bilibili://root?bottom_tab_id=我的Bottom" } }), true);
+	assert.equal(Tab.isPad(new URL("https://app.bilibili.com/x/resource/show/tab/v2?mobi_app=iphone&device=phone"), { "User-Agent": "bili-universal/10000" }, {}), false);
+
+	const data = {};
+	const settings = {
+		...database.Enhanced.Settings,
+		Home: { ...database.Enhanced.Settings.Home, Tab_default: "2037" },
+		Bottom: ["home", "channel", "dynamic", "mine"],
+	};
+	Tab.replace(data, settings, database.Enhanced.Configs, true);
+
+	assert.deepEqual(data.top_left, {
+		has_recent_tab: 0,
+		url: "bilibili://root?bottom_tab_id=我的Bottom",
+		goto: 1,
+		story_background_image: "",
+		story_foreground_image: "",
+		listen_background_image: "",
+		listen_foreground_image: "",
+		game_background_image: "",
+		game_foreground_image: "",
+	});
+	assert.equal("top" in data, false);
+	assert.equal("top_more" in data, false);
+	assert.deepEqual(data.tab, [
+		{ id: 4175, name: "直播", uri: "bilibili://live/home", tab_id: "直播tab", pos: 1 },
+		{ id: 4176, name: "推荐", uri: "bilibili://pegasus/promo", tab_id: "推荐tab", default_selected: 1, pos: 2 },
+		{ id: 4177, name: "热门", uri: "bilibili://pegasus/hottopic", tab_id: "hottopic", pos: 3 },
+		{ id: 4178, name: "追番", uri: "bilibili://pgc/home", tab_id: "bangumi", pos: 4 },
+		{ id: 4179, name: "影视", uri: "bilibili://pgc/cinema", tab_id: "bilibili://pgc/cinema-tab", pos: 5 },
+	]);
+	assert.deepEqual(data.bottom, [
+		{
+			id: 4180,
+			icon: "http://i0.hdslb.com/bfs/archive/1ab5459ccb18c7a996315327257375be3da19886.png",
+			icon_selected: "http://i0.hdslb.com/bfs/archive/d6a45f06684562dd9cb6914007658c0cdb17bbff.png",
+			name: "首页",
+			uri: "bilibili://main/home/",
+			tab_id: "home",
+			pos: 1,
+		},
+		{
+			id: 4181,
+			icon: "http://i0.hdslb.com/bfs/archive/b4f621f268c1f9eda501805135f132aa9498b0ba.png",
+			icon_selected: "http://i0.hdslb.com/bfs/archive/94539249e59621214f7dc1226cf38a2b8fe4c64f.png",
+			name: "分区",
+			uri: "bilibili://pegasus/channel/",
+			tab_id: "region",
+			pos: 2,
+		},
+		{
+			id: 4182,
+			icon: "http://i0.hdslb.com/bfs/archive/0f15d5f5be25af29eec6f002561d5000a77cc914.png",
+			icon_selected: "http://i0.hdslb.com/bfs/archive/1d37925562cd3e7d2e5f0868f966b5b9a8b86cde.png",
+			name: "动态",
+			uri: "bilibili://following/home/",
+			tab_id: "dynamic",
+			pos: 3,
+		},
+		{
+			id: 4183,
+			icon: "http://i0.hdslb.com/bfs/archive/4b0b2c49ffeb4f0c2e6a4cceebeef0aab1c53fe1.png",
+			icon_selected: "http://i0.hdslb.com/bfs/archive/a54a8009116cb896e64ef14dcf50e5cade401e00.png",
+			name: "我的",
+			uri: "bilibili://ipad_user_center/",
+			tab_id: "我的Bottom",
+			pos: 4,
+		},
+	]);
+
+	const extra = {};
+	Tab.replace(extra, { ...settings, Bottom: ["home", "region", "publish", "ogv", "mall", "messages", "mine"] }, database.Enhanced.Configs, true);
+	assert.deepEqual(
+		extra.bottom.map(({ id }) => id),
+		[4180, 4181, 670, 884, 242, 105, 4183],
+	);
+	assert.deepEqual(
+		extra.bottom.find(({ id }) => id === 670).dialog_items.map(({ id }) => id),
+		[617, 618, 619, 620],
+	);
+	assert.ok(extra.bottom.every(item => typeof item.id === "number"));
+});
+
 test("Mine keeps configured services available after a request filters them out", () => {
 	Mine.replaceSections({}, { Shortcuts: [], CreatorCenter: [], Recommend: [], More: [] });
 	const data = {};

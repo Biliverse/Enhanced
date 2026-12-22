@@ -80,7 +80,7 @@ export async function Response($request, $response) {
 							// Homepage tabs.
 							if (Settings.Home?.Switch) {
 								const data = _.get(body, "data", {});
-								Tab.replace(data, Settings, Configs);
+								Tab.replace(data, Settings, Configs, Tab.isPad(url, $request.headers, data));
 								_.set(body, "data", data);
 							}
 							break;
