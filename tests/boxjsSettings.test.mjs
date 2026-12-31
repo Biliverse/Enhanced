@@ -13,7 +13,7 @@ test("preferences generates only the selected channel and places one link before
 			execFileSync(path.resolve("node_modules/.bin/arguments-builder"), ["preferences", "-c", path.resolve(`arguments-builder.${channel}.config.ts`)], {
 				cwd, env: { ...process.env, PUPPETEER_EXECUTABLE_PATH: path.join(root, "missing-chrome") },
 			});
-			const file = `Biliverse.Enhanced${channel === "dev" ? ".dev" : ""}.PreferencePanes.json`;
+			const file = `Biliverse.Enhanced.PreferencePanes.json`;
 			assert.deepEqual(await readdir(path.join(cwd, "dist")), [file]);
 			const settings = JSON.parse(await readFile(path.join(cwd, "dist", file), "utf8"));
 			const links = settings.filter(({ id }) => id === "@Biliverse.Enhanced.Settings.Home.Tab");

@@ -1,5 +1,7 @@
 # 🪐 Biliverse: ⚙️ Enhanced
 
+开发版 Loon 订阅已改用 [Biliverse.Enhanced.dev.lpx](https://gist.githubusercontent.com/VirgilClyne/97d7611df1c0b29a254ce8f527137576/raw/Biliverse.Enhanced.dev.lpx)。原 `.dev.plugin` 用户请重新订阅。
+
 Enhanced 为 BiliBili 提供首页、分区页、我的页面及底部导航栏自定义功能，并为各代理平台生成正式版、开发版和 Rewrite 订阅。
 
 ## 配置生成
@@ -10,9 +12,9 @@ Enhanced 为 BiliBili 提供首页、分区页、我的页面及底部导航栏�
 
 ## 本地设置产物
 
-`template/Biliverse.Enhanced.BoxJS.json` 是本地生成的 BoxJS 字段数组，用于更新 BoxJs 仓库正式版 `BiliBili.boxjs.json` 的 Enhanced 对应段落；不更新 beta 文件，也不复制到 `dist` 或发布。其 `Home.Tab` 使用当前页面 ID 的 `checkboxes`。`Biliverse.Enhanced.PreferencePanes.json` 用于应用内设置，其中 `Home.Tab` 是打开 `bilibili://main/regionv2` 的 URL 项。
+正式版输出 `dist/boxjs.settings.json`，其中 `Home.Tab` 使用当前页面 ID 的 `checkboxes`。`Biliverse.Enhanced.PreferencePanes.json` 用于应用内设置，其中 `Home.Tab` 是打开 `bilibili://main/regionv2` 的 URL 项。
 
-正式版 Release 只发布 `Biliverse.Enhanced.PreferencePanes.json`，开发 Gist 只发布 `Biliverse.Enhanced.dev.PreferencePanes.json`。模板引用与业务脚本相同版本的发布地址，`biliverse.github.io` 不托管配置快照。
+正式版 Release 和开发版 Gist 都使用 `Biliverse.Enhanced.PreferencePanes.json`。模板引用与业务脚本相同版本的发布地址，`biliverse.github.io` 不托管配置快照。
 
 App 中的 Biliverse 入口由 Enhanced 注入，通过 Common WebView 打开 `https://app.bilibili.com/settings/`。完整页面接入和读写说明见托管仓库的 `README.md`。
 

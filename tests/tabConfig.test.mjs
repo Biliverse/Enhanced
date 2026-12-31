@@ -146,7 +146,7 @@ test("PreferencePanes exposes Home.Tab as a URL", () => {
 });
 
 test("BoxJS exposes current Home.Tab IDs", () => {
-	const settings = JSON.parse(readFileSync(new URL("../template/Biliverse.Enhanced.BoxJS.json", import.meta.url), "utf8"));
+	const settings = new ArgumentsBuilder(release).buildBoxJsSettings(release.output.boxjs.scope);
 	const tab = settings.find(setting => setting.id === "@Biliverse.Enhanced.Settings.Home.Tab");
 	assert.equal(tab.type, "checkboxes");
 	assert.deepEqual(tab.val, ["2036", "2037", "780", "545", "151"]);
@@ -174,14 +174,14 @@ test("both channels keep the Home.Tab selection in storage and show a link in pr
 });
 
 test("static settings never expose the argument-only Storage option", () => {
-	for (const name of ["../template/Biliverse.Enhanced.BoxJS.json", "./fixtures/Biliverse.Enhanced.PreferencePanes.json"]) {
-		const settings = JSON.parse(readFileSync(new URL(name, import.meta.url), "utf8"));
+	const builder = new ArgumentsBuilder(release);
+	for (const [name, settings] of [["BoxJs", builder.buildBoxJsSettings(release.output.boxjs.scope)], ["PreferencePanes", builder.buildPreferencePane(release.output.preferencePanes[0])]]) {
 		assert.ok(!settings.some(setting => setting.id === "@Biliverse.Enhanced.Settings.Storage"), name);
 	}
 });
 
 test("persistent-only settings stay in full, BoxJS and PreferencePanes definitions", () => {
-	const full = readFileSync(new URL("../arguments-builder.full.config.ts", import.meta.url), "utf8");
+	const { argumentsText } = new ArgumentsBuilder(release).buildSurgeArguments();
 	const groups = new Map([
 		["Region.Index", "分区"],
 		["Mine.Shortcuts", "我的"],
@@ -194,10 +194,10 @@ test("persistent-only settings stay in full, BoxJS and PreferencePanes definitio
 	]);
 	const keys = [...groups.keys()];
 	for (const key of keys) {
-		assert.match(full, new RegExp(`key: "${key.replaceAll(".", "\\.")}"[\\s\\S]*?exclude: \\["surge", "loon"\\]`), key);
+		assert.ok(!argumentsText.includes(key), key);
 	}
-	for (const name of ["../template/Biliverse.Enhanced.BoxJS.json", "./fixtures/Biliverse.Enhanced.PreferencePanes.json"]) {
-		const settings = JSON.parse(readFileSync(new URL(name, import.meta.url), "utf8"));
+	const builder = new ArgumentsBuilder(release);
+	for (const [name, settings] of [["BoxJs", builder.buildBoxJsSettings(release.output.boxjs.scope)], ["PreferencePanes", builder.buildPreferencePane(release.output.preferencePanes[0])]]) {
 		const settingsById = new Map(settings.map(setting => [setting.id, setting]));
 		for (const [key, group] of groups) {
 			const setting = settingsById.get(`@Biliverse.Enhanced.Settings.${key}`);

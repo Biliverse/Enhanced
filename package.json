@@ -4,7 +4,7 @@
 	"displayName": "🪐 Biliverse: ⚙️ Enhanced",
 	"description": "哔哩哔哩：增强模式\n中国站功能增强及UI自定义",
 	"homepage": "https://biliverse.github.io/guide/enhanced",
-	"openUrl": "http://boxjs.com/#/app/Biliverse.Enhanced",
+	"openUrl": "bilibili://web/general?url=https%3A%2F%2Fapp.bilibili.com%2Fsettings%2F",
 	"icon": "https://github.com/Biliverse/Enhanced/raw/main/src/assets/icon_rounded.png",
 	"keywords": [],
 	"contributors": [
@@ -40,7 +40,7 @@
 		"build:args:rewrite": "arguments-builder build -c arguments-builder.rewrite.config.ts",
 		"build:args": "npm run build:release-args",
 		"test": "node --test tests/*.test.mjs",
-		"dts": "arguments-builder dts -c arguments-builder.full.config.ts",
+		"dts": "arguments-builder dts -c arguments-builder.dev.config.ts",
 		"update": "npm update --save"
 	},
 	"browserslist": [

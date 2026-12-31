@@ -1,31 +1,4 @@
-import { type ArgumentItem, defineConfig } from "@nsnanocat/arguments-builder";
-
-export const output = {
-	boxjs: { path: "./template/Biliverse.Enhanced.BoxJS.json", scope: "@Biliverse.Enhanced.Settings" },
-	surge: {
-		path: "./dist/Biliverse.Enhanced.sgmodule",
-		transformEgern: {
-			path: "./dist/Biliverse.Enhanced.yaml",
-		},
-	},
-	loon: {
-		path: "./dist/Biliverse.Enhanced.plugin",
-	},
-	customItems: [
-		{
-			path: "./dist/Biliverse.Enhanced.stoverride",
-			template: "./template/stash.handlebars",
-		},
-		{
-			path: "./dist/Biliverse.Enhanced.snippet",
-			template: "./template/quantumultx.handlebars",
-		},
-		{
-			path: "./dist/Biliverse.Enhanced.srmodule",
-			template: "./template/shadowrocket.handlebars",
-		},
-	],
-};
+import type { ArgumentItem } from "@nsnanocat/arguments-builder";
 
 const homeTabOptions = [
 	{ key: "2036", label: "直播" },
@@ -407,4 +380,14 @@ export const logLevel: ArgumentItem = {
 
 export const args: ArgumentItem[] = [homeSwitch, homeTab, homeTabLink, homeTabDefault, homeTopLeft, homeTop, homeTopMore, bottom, regionSwitch, regionIndex, mineSwitch, mineShortcuts, mineCreatorCenter, mineRecommend, mineMore, mineIPadSwitch, mineIPadUpper, mineIPadRecommend, mineIPadMore, storage, logLevel];
 
-export default defineConfig({ output: { boxjs: output.boxjs, dts: { isExported: true, path: "./src/types.d.ts" } }, args });
+export const endpoint: ArgumentItem = {
+	key: "endpoint",
+	name: "[重写] 服务端点",
+	defaultValue: "enhanced-cdt.pages.dev",
+	type: "string",
+	options: [
+		{ key: "enhanced-cdt.pages.dev", label: "首选；直连；无需代理" },
+		{ key: "dev.enhanced-cdt.pages.dev", label: "开发版" },
+		{ key: "enhanced.nanocat.workers.dev", label: "Worker 版；需要代理" },
+	],
+};

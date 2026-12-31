@@ -63,11 +63,16 @@ jobs:
       - name: Publish scripts, configuration and subscriptions together
         env:
           GH_TOKEN: ${{ secrets.GIST_TOKEN }}
+          GIST: 97d7611df1c0b29a254ce8f527137576
         run: |
+          gh api "gists/$GIST" --jq '.files | keys' > current.json
           node --input-type=module <<'JS'
-          import { readdir, readFile, writeFile } from "node:fs/promises";
-          const names = await readdir("dist");
-          const files = Object.fromEntries(await Promise.all(names.map(async name => [name, { content: await readFile(`dist/${name}`, "utf8") }])));
-          await writeFile("gist-update.json", JSON.stringify({ description: "🪐 Biliverse: ⚙️ Enhanced β", files }));
+          import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+          const files = Object.fromEntries(readdirSync("dist").map(name => [name, { content: readFileSync(`dist/${name}`, "utf8") }]));
+          const current = JSON.parse(readFileSync("current.json", "utf8"));
+          for (const name of ["Biliverse.Enhanced.dev.plugin", "Biliverse.Enhanced.dev.PreferencePanes.json"]) {
+            if (current.includes(name)) files[name] = null;
+          }
+          writeFileSync("gist-update.json", JSON.stringify({ description: "🪐 Biliverse: ⚙️ Enhanced β", files }));
           JS
-          gh api --method PATCH gists/97d7611df1c0b29a254ce8f527137576 --input gist-update.json --silent
+          gh api --method PATCH "gists/$GIST" --input gist-update.json --silent
