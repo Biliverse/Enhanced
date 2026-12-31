@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import test from "node:test";
 
-const config = JSON.parse(await readFile(new URL("../template/Biliverse.Enhanced.PreferencePanes.json", import.meta.url), "utf8"));
+const config = JSON.parse(await readFile(new URL("./fixtures/Biliverse.Enhanced.PreferencePanes.json", import.meta.url), "utf8"));
 const store = new Map();
 globalThis.$environment = { "surge-version": "preferences-test" };
 globalThis.$argument = { Storage: "PersistentStore", LogLevel: "OFF" };

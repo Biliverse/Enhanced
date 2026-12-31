@@ -1,3 +1,6 @@
+import { ArgumentsBuilder } from "@nsnanocat/arguments-builder";
+import release from "../arguments-builder.release.config.ts";
+import dev from "../arguments-builder.dev.config.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -135,7 +138,7 @@ test("RegionShortcut uses only the request script while RegionList stays respons
 });
 
 test("PreferencePanes exposes Home.Tab as a URL", () => {
-	const settings = JSON.parse(readFileSync(new URL("../template/Biliverse.Enhanced.PreferencePanes.json", import.meta.url), "utf8"));
+	const settings = JSON.parse(readFileSync(new URL("./fixtures/Biliverse.Enhanced.PreferencePanes.json", import.meta.url), "utf8"));
 	const tab = settings.find(setting => setting.id === "@Biliverse.Enhanced.Settings.Home.Tab");
 	assert.equal(tab.type, "url");
 	assert.equal(tab.val, "bilibili://main/regionv2");
@@ -155,31 +158,24 @@ test("BoxJS exposes current Home.Tab IDs", () => {
 	assert.match(tab.desc, /App 分区页.*原生“快捷访问”/);
 });
 
-test("ordinary config generates arguments and BoxJS while PreferencePanes owns its URL setting", () => {
-	const full = readFileSync(new URL("../arguments-builder.full.config.ts", import.meta.url), "utf8");
-	const config = readFileSync(new URL("../arguments-builder.config.ts", import.meta.url), "utf8");
-	const preferencePanes = readFileSync(new URL("../arguments-builder.PreferencePanes.config.ts", import.meta.url), "utf8");
-	assert.doesNotMatch(full, /\.map\(/);
-	assert.match(config, /import \{ args, output \} from "\.\/arguments-builder\.full\.config"/);
-	assert.match(config, /boxjsSettings: \{[\s\S]*Biliverse\.Enhanced\.BoxJS\.json/);
-	assert.match(full, /const homeTab: ArgumentItem = \{[\s\S]*boxJsType: "checkboxes"/);
-	assert.deepEqual(
-		[...full.matchAll(/export const (\w+): ArgumentItem\[\] = \[/g)].map(([, name]) => name),
-		["args"],
-	);
-	assert.doesNotMatch(preferencePanes, /\.\.\./);
-	assert.match(preferencePanes, /export const homeTab = \{[\s\S]*type: "url"/);
-	assert.match(full, /export const storage: ArgumentItem = \{[\s\S]*key: "Storage"[\s\S]*exclude: \["boxjs"\]/);
-	assert.doesNotMatch(config, /\bStorage\b/);
-	assert.doesNotMatch(preferencePanes, /\bStorage\b/);
-	for (const key of ["2036", "2037", "780", "545", "774", "151", "801", "2280"]) assert.match(full, new RegExp(`key: "${key}"`));
+test("both channels keep the Home.Tab selection in storage and show a link in preferences", () => {
+	const expected = JSON.parse(readFileSync(new URL("./fixtures/Biliverse.Enhanced.PreferencePanes.json", import.meta.url)));
+	for (const config of [release, dev]) {
+		const builder = new ArgumentsBuilder(config);
+		const pane = builder.buildPreferencePane(config.output.preferencePanes[0]);
+		assert.deepEqual(JSON.parse(JSON.stringify(pane)), expected);
+		const tab = builder.buildBoxJsSettings().find(field => field.id === "Home.Tab");
+		assert.equal(tab.type, "checkboxes");
+		assert.ok(Array.isArray(tab.val));
+		assert.deepEqual(tab.items.map(item => item.key), ["2036", "2037", "780", "545", "774", "151", "801", "2280"]);
+	}
 	const setENV = readFileSync(new URL("../src/function/setENV.mjs", import.meta.url), "utf8");
 	assert.doesNotMatch(setENV, /legacy(?:HomeTab|Top|Bottom)Ids/);
 });
 
 test("static settings never expose the argument-only Storage option", () => {
-	for (const name of ["Biliverse.Enhanced.BoxJS.json", "Biliverse.Enhanced.PreferencePanes.json"]) {
-		const settings = JSON.parse(readFileSync(new URL(`../template/${name}`, import.meta.url), "utf8"));
+	for (const name of ["../template/Biliverse.Enhanced.BoxJS.json", "./fixtures/Biliverse.Enhanced.PreferencePanes.json"]) {
+		const settings = JSON.parse(readFileSync(new URL(name, import.meta.url), "utf8"));
 		assert.ok(!settings.some(setting => setting.id === "@Biliverse.Enhanced.Settings.Storage"), name);
 	}
 });
@@ -200,8 +196,8 @@ test("persistent-only settings stay in full, BoxJS and PreferencePanes definitio
 	for (const key of keys) {
 		assert.match(full, new RegExp(`key: "${key.replaceAll(".", "\\.")}"[\\s\\S]*?exclude: \\["surge", "loon"\\]`), key);
 	}
-	for (const name of ["Biliverse.Enhanced.BoxJS.json", "Biliverse.Enhanced.PreferencePanes.json"]) {
-		const settings = JSON.parse(readFileSync(new URL(`../template/${name}`, import.meta.url), "utf8"));
+	for (const name of ["../template/Biliverse.Enhanced.BoxJS.json", "./fixtures/Biliverse.Enhanced.PreferencePanes.json"]) {
+		const settings = JSON.parse(readFileSync(new URL(name, import.meta.url), "utf8"));
 		const settingsById = new Map(settings.map(setting => [setting.id, setting]));
 		for (const [key, group] of groups) {
 			const setting = settingsById.get(`@Biliverse.Enhanced.Settings.${key}`);

@@ -1,10 +1,10 @@
-import { type ArgumentItem, defineConfig } from "@iringo/arguments-builder";
+import { type ArgumentItem, defineConfig } from "@nsnanocat/arguments-builder";
 
 export const output = {
+	boxjs: { path: "./template/Biliverse.Enhanced.BoxJS.json", scope: "@Biliverse.Enhanced.Settings" },
 	surge: {
 		path: "./dist/Biliverse.Enhanced.sgmodule",
 		transformEgern: {
-			enable: true,
 			path: "./dist/Biliverse.Enhanced.yaml",
 		},
 	},
@@ -25,10 +25,6 @@ export const output = {
 			template: "./template/shadowrocket.handlebars",
 		},
 	],
-	dts: {
-		isExported: true,
-		path: "./src/types.d.ts",
-	},
 };
 
 const homeTabOptions = [
@@ -51,6 +47,7 @@ export const homeSwitch: ArgumentItem = {
 };
 
 const homeTab: ArgumentItem = {
+	exclude: ["preferences"],
 	key: "Home.Tab",
 	name: "[首页] 标签页",
 	defaultValue: ["2036", "2037", "780", "545", "151"],
@@ -58,6 +55,13 @@ const homeTab: ArgumentItem = {
 	boxJsType: "checkboxes",
 	description: "这里只列出常用选项；分区页提供接近60个快捷访问选项，无法在模块参数中完整列出。请前往 BiliBili App 分区页，使用原生“快捷访问”功能自定义首页标签页。",
 	options: homeTabOptions,
+};
+
+const homeTabLink: ArgumentItem = {
+	...homeTab,
+	preferenceUrl: "bilibili://main/regionv2",
+	description: "点击打开 Bilibili 分区页，配置首页标签页。",
+	exclude: ["surge", "loon", "boxjs", "dts"],
 };
 
 export const homeTabDefault: ArgumentItem = {
@@ -376,7 +380,7 @@ export const storage: ArgumentItem = {
 	name: "[储存] 配置类型",
 	defaultValue: "PersistentStore",
 	type: "string",
-	exclude: ["boxjs"],
+	exclude: ["boxjs", "preferences"],
 	options: [
 		{ key: "Argument", label: "优先使用 $argument，其次使用 PersistentStore (BoxJs)，最后使用 database.mjs 的默认配置" },
 		{ key: "PersistentStore", label: "优先使用 PersistentStore (BoxJs)，其次使用 $argument，最后使用 database.mjs 的默认配置" },
@@ -401,6 +405,6 @@ export const logLevel: ArgumentItem = {
 	],
 };
 
-export const args: ArgumentItem[] = [homeSwitch, homeTab, homeTabDefault, homeTopLeft, homeTop, homeTopMore, bottom, regionSwitch, regionIndex, mineSwitch, mineShortcuts, mineCreatorCenter, mineRecommend, mineMore, mineIPadSwitch, mineIPadUpper, mineIPadRecommend, mineIPadMore, storage, logLevel];
+export const args: ArgumentItem[] = [homeSwitch, homeTab, homeTabLink, homeTabDefault, homeTopLeft, homeTop, homeTopMore, bottom, regionSwitch, regionIndex, mineSwitch, mineShortcuts, mineCreatorCenter, mineRecommend, mineMore, mineIPadSwitch, mineIPadUpper, mineIPadRecommend, mineIPadMore, storage, logLevel];
 
-export default defineConfig({ output, args });
+export default defineConfig({ output: { boxjs: output.boxjs, dts: { isExported: true, path: "./src/types.d.ts" } }, args });
