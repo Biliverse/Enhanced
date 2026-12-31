@@ -4,37 +4,9 @@ Enhanced 为 BiliBili 提供首页、分区页、我的页面及底部导航栏�
 
 ## 配置生成
 
-### 配置文件职责
+[参数构建与 2.x 迁移](./docs/arguments-builder.md)列出了各渠道命令和独立生成面板的方法。`arguments-builder.full.config.ts` 定义共享字段，`release` 和 `dev` 配置分别输出模块与对应的 PreferencePanes 数组。`npm run build` 和 `npm run dev` 会继续生成业务脚本。
 
-| 文件 | 职责 | 不负责的内容 |
-| --- | --- | --- |
-| `arguments-builder.full.config.ts` | 每个设置项分别定义为独立的 `ArgumentItem`，最后直接组成完整 `args`；同时定义正式版输出路径，`dts` 从这里生成 `src/types.d.ts` | 不按页面建立只有一层用途的分组数组，也不负责 PreferencePanes 的特有表现 |
-| `arguments-builder.config.ts` | 默认正式版构建入口；引用 `full` 的完整 `args`，生成 Surge、Loon、Egern、Stash、Quantumult X、Shadowrocket 产物及 `Biliverse.Enhanced.BoxJS.json` | 不生成 PreferencePanes 的 `url` 类型设置 |
-| `arguments-builder.PreferencePanes.config.ts` | 生成 PreferencePanes 静态配置；只引用需要持久化的共享设置，并单独定义 `Home.Tab` 的 `url` 项 | 不生成模块 argument，也不包含 `Storage` |
-| `arguments-builder.dev.config.ts` | 引用 `full` 的完整 `args`，使用 dev 模板和 Gist 地址生成开发版模块 | 不生成 BoxJS 配置，不定义正式版输出路径或 PreferencePanes 特有设置 |
-| `arguments-builder.rewrite.config.ts` | 独立定义 Rewrite 服务端点，生成 Rewrite 专用 Surge、Loon、Egern、Stash 和 Shadowrocket 产物 | 不引用 Enhanced 业务设置 |
-
-`arguments-builder.config.ts` 是普通的默认配置文件。直接运行 `arguments-builder build` 时，由它负责为正式版模板生成 Surge/Loon argument，并同时生成 BoxJS 静态配置，不需要额外的 release 或 BoxJS 配置文件。
-
-`arguments-builder.full.config.ts` 只作为完整定义源供其它配置引用。目标配置中的独占选项留在目标文件内：PreferencePanes 的 `Home.Tab` 是 `url` 类型，因此保留在 `arguments-builder.PreferencePanes.config.ts`，再由 `scripts/prepare-preference-panes.mjs` 写入生成结果。
-
-### `exclude` 边界
-
-`@iringo/arguments-builder` 的 `exclude` 只支持 `surge`、`loon`、`boxjs` 和 `dts`，没有名为 `argument` 的作用域。需要从两种模块 argument 中排除某项时，应同时排除 `surge` 和 `loon`。
-
-`Storage` 只用于模块 argument，在 `full` 中通过 `exclude: ["boxjs"]` 排除 BoxJS；PreferencePanes 配置也不引用它。因此 `Storage` 不会写入 BoxJS 或 PreferencePanes 的任何静态持久化配置。
-
-### 构建命令
-
-| 命令 | 产物 |
-| --- | --- |
-| `npm run build` | 正式版配置、代理模块和业务脚本 |
-| `npm run build:release-args` | 正式版代理模块、BoxJS 和 PreferencePanes 配置 |
-| `npm run dev` | 开发版配置、代理模块和业务脚本 |
-| `npm run build:dev-args` | 开发版代理模块和 PreferencePanes 配置 |
-| `npm run build:preference-panes-args` | PreferencePanes 静态配置及其 `Home.Tab` URL 项 |
-| `npm run build:args:rewrite` | Rewrite 专用订阅 |
-| `npm run dts` | `src/types.d.ts` |
+同一个 `args` 数组中有两条 `Home.Tab`。页面 ID 多选项排除 `preferences`，跳转项通过 `preferenceUrl` 提供链接并排除 `surge`、`loon`、`boxjs` 和 `dts`。`Storage` 排除 `boxjs` 与 `preferences`，仅用于模块参数。
 
 ## 本地设置产物
 
